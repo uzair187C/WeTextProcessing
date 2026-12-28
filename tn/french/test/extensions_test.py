@@ -79,3 +79,15 @@ def test_pipeline_and_mapping(normalizer, kind, written, spoken, fields):
 ])
 def test_existing_rules_and_whitelist(normalizer, written, spoken):
     assert normalizer.normalize(written) == spoken
+
+
+@pytest.mark.parametrize("written,spoken", [
+    ("80 000", "quatre-vingt mille"),
+    ("200 000", "deux cent mille"),
+    ("280 300", "deux cent quatre-vingt mille trois cents"),
+    ("2 500 000", "deux millions cinq cent mille"),
+    ("200 000 000", "deux cents millions"),
+    ("81 200", "quatre-vingt-un mille deux cents"),
+])
+def test_no_plural_s_before_mille(normalizer, written, spoken):
+    assert normalizer.normalize(written) == spoken
