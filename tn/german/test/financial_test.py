@@ -69,7 +69,7 @@ def test_source_measure(deterministic, spoken, written):
     ("money", "£ 1", "ein pfund", {"currency": "£", "kind": "major", "integer_part": "1"}),
     ("money", "0,5 ¥", "null komma fünf yen",
      {"kind": "decimal", "integer_part": "0", "fractional_part": "5", "currency": "¥"}),
-    ("measure", "-1 h", "minus ein stunde", {"kind": "unit", "negative": "-", "integer": "1", "units": "h"}),
+    ("measure", "-1 h", "minus eine stunde", {"kind": "unit", "negative": "-", "integer": "1", "units": "h"}),
     ("measure", "a-8", "a acht", {"kind": "alpha", "prefix": "a", "integer": "8"}),
     ("measure", "8-a", "acht a", {"kind": "alpha", "integer": "8", "units": "a"}),
     ("measure", "a-1,20", "a eins komma zwei null",

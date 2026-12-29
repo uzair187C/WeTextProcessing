@@ -156,6 +156,22 @@ def test_currency_after_the_amount(normalizer, written, spoken):
     assert normalizer.normalize(written) == spoken
 
 
+@pytest.mark.parametrize("written, spoken", [
+    ("1 h", "eine stunde"),
+    ("1min", "eine minute"),
+    ("-1 s", "minus eine sekunde"),
+    ("1 kwh", "eine kilowattstunde"),
+    ("1 mi/h", "eine meile pro stunde"),
+    ("1 km/h", "ein kilometer pro stunde"),
+    ("1 kg", "ein kilogramm"),
+    ("1 t", "eine tonne"),
+    ("2 t", "zwei tonnen"),
+    ("1,5 h", "eins komma fünf stunden"),
+])
+def test_one_before_a_feminine_unit(normalizer, written, spoken):
+    assert normalizer.normalize(written) == spoken
+
+
 def test_whitelist_modes(normalizer, nondeterministic):
     assert normalizer.normalize("dr.") == "dr."
     assert nondeterministic.normalize("dr.") == "doktor"

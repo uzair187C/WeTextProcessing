@@ -16,6 +16,7 @@ from tn.processor import Processor
 from tn.utils import get_abs_path, load_labels
 
 
+FEMININE_UNITS = ("drachne", "kalorie", "meile", "minute", "sekunde", "stunde", "tonne", "unze")
 TOKEN_ORDER = {
     "measure": ["kind", "prefix", "negative", "integer", "integer_part", "fractional_part",
                 "quantity", "numerator", "denominator", "units"],
@@ -61,10 +62,16 @@ class Measure(Processor):
         sign_v = pynini.closure(self.verbalize_field("negative", cardinal.sign) + pynutil.delete(" "), 0, 1)
         change_one = pynini.cdrewrite(pynini.cross("eins", "ein"), "[BOS]", "[EOS]", self.VSIGMA)
         cardinal_one = (pynini.accep("1") @ cardinal.graph @ change_one).optimize()
+        cardinal_one_fem = (cardinal_one @ pynini.cross("ein", "eine")).optimize()
+        # The first unit decides: "eine meile pro stunde", but "ein kilometer pro stunde".
+        feminine = self.NOT_SPACE.star + pynini.union(*FEMININE_UNITS) + (" pro " + self.VSIGMA).ques
+        singular_fem = (self.units_singular_graph @ feminine).optimize()
+        singular_other = (
+            self.units_singular_graph @ pynini.difference(self.VSIGMA, feminine.optimize())
+        ).optimize()
         cardinal_other = (pynini.difference(self.VSIGMA, "1") @ cardinal.written_graph).optimize()
         one_t = sign_t + self.tag_field("integer", cardinal_one)
         other_t = sign_t + self.tag_field("integer", cardinal_other)
-        one_v = sign_v + self.verbalize_field("integer", cardinal_one)
         other_v = sign_v + self.verbalize_field("integer", cardinal_other)
         unit_separator_t = pynutil.delete(pynini.closure(" ", 0, 1)) + pynutil.insert(" ")
         unit_separator_v = pynutil.insert(" ")
@@ -74,7 +81,10 @@ class Measure(Processor):
             + unit_separator_t + self.tag_field("units", self.units_plural_graph)
         )
         standard_v = (
-            one_v + unit_separator_v + self.verbalize_field("units", self.units_singular_graph, leading_space=True)
+            sign_v + self.verbalize_field("integer", cardinal_one_fem)
+            + unit_separator_v + self.verbalize_field("units", singular_fem, leading_space=True)
+            | sign_v + self.verbalize_field("integer", cardinal_one)
+            + unit_separator_v + self.verbalize_field("units", singular_other, leading_space=True)
             | (other_v | decimal.fields_verbalizer | fraction.fields_verbalizer)
             + unit_separator_v + self.verbalize_field("units", self.units_plural_graph, leading_space=True)
         )

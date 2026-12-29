@@ -8,7 +8,7 @@ zwei kilowattstunden~2 kwh
 eins komma null null null null zwei acht kubik zentimeter~1,000028 cm³
 eins komma eins zentimeter~1,1 cm
 drei stunden~3 h
-ein stunde~1 h
+eine stunde~1 h
 ein millivolt~1 mv
 eins million millivolt~1 million mv
 zwei kubik meter~2 m³
