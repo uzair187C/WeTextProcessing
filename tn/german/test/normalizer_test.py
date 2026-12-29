@@ -165,3 +165,26 @@ def test_empty_input(normalizer):
     assert normalizer.normalize("") == ""
     assert normalizer.normalize("", nbest=3) == [""]
     assert normalizer.normalize_with_mapping("").output_text == ""
+
+
+@pytest.mark.parametrize("written, spoken", [
+    ("220 V", "zwei hundert zwanzig volt"),
+    ("230V", "zwei hundert dreißig volt"),
+    ("1 V", "ein volt"),
+    ("5 v", "fünf volt"),
+    ("100 W", "ein hundert watt"),
+    ("5 kW", "fünf kilowatt"),
+    ("5 mV", "fünf millivolt"),
+    ("5 MW", "fünf megawatt"),
+    ("2 kWh", "zwei kilowattstunden"),
+    ("50 Hz", "fünfzig hertz"),
+    ("2,4 GHz", "zwei komma vier gigahertz"),
+    ("16 GB", "sechzehn gigabytes"),
+    ("5 KB", "fünf kilobytes"),
+    ("5 kB", "fünf kilobytes"),
+    ("10 Ω", "zehn ohm"),
+    ("5 W/m²", "fünf watt pro quadrat meter"),
+    ("Friedrich V", "Friedrich V"),
+])
+def test_unit_symbols_with_capitals(normalizer, written, spoken):
+    assert normalizer.normalize(written) == spoken
