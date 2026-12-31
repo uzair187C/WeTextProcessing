@@ -14,7 +14,7 @@
 # limitations under the License.
 
 import pynini
-from pynini.lib.pynutil import delete, insert
+from pynini.lib.pynutil import add_weight, delete, insert
 
 from tn.processor import Processor
 from tn.utils import get_abs_path
@@ -45,8 +45,17 @@ class Measure(Processor):
 
         sign_t = (self.tag_field("negative", cardinal.sign) + insert(" ")).ques
         sign_v = (self.verbalize_field("negative", cardinal.sign) + delete(" ")).ques
+        # 10-20 km -> dez a vinte quilômetros, 1-2 h -> uma a duas horas
+        short = self.DIGIT**(1, 3)
+        to = pynini.cross("-", " a ")
+
+        def ranged(graph):
+            return (short @ graph) + to + (short @ graph)
+
         number_t = (
             sign_t + self.tag_field("integer", cardinal.graph)
+            # Slightly costlier than a plain range, so that 2-3 semanas is not 2-3 s + emanas
+            | add_weight(self.tag_field("integer", ranged(cardinal.graph)), 0.02)
             | decimal.fields_tagger
             | fraction.fields_tagger
         )
@@ -62,6 +71,10 @@ class Measure(Processor):
             | sign_v + self.verbalize_field("integer", other @ cardinal.graph_fem) + unit(plural_fem)
             | sign_v + self.verbalize_field("integer", one @ cardinal.graph) + unit(singular_masc)
             | sign_v + self.verbalize_field("integer", other @ cardinal.graph) + unit(plural_masc)
+        )
+        cardinal_v |= (
+            self.verbalize_field("integer", ranged(cardinal.graph_fem)) + unit(plural_fem)
+            | self.verbalize_field("integer", ranged(cardinal.graph)) + unit(plural_masc)
         )
         number_v = (decimal.fields_verbalizer | fraction.fields_verbalizer) + unit(plural)
         self.verbalizer = self.delete_tokens(cardinal_v | number_v)

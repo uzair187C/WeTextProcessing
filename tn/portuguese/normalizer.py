@@ -25,6 +25,7 @@ from tn.portuguese.rules.measure import Measure
 from tn.portuguese.rules.money import Money
 from tn.portuguese.rules.ordinal import Ordinal
 from tn.portuguese.rules.punctuation import Punctuation
+from tn.portuguese.rules.range import Range
 from tn.portuguese.rules.telephone import Telephone
 from tn.portuguese.rules.time import Time
 from tn.portuguese.rules.whitelist import WhiteList
@@ -50,16 +51,19 @@ class Normalizer(Processor):
         fraction = Fraction(cardinal, ordinal)
         punctuation = Punctuation()
         word = Word(punctuation)
+        measure = Measure(cardinal, decimal, fraction)
+        money = Money(cardinal, decimal)
         rules = (
             RuleSpec(WhiteList(), 1.01),
             RuleSpec(Date(cardinal), 1.1),
             RuleSpec(Time(cardinal), 1.1),
-            RuleSpec(Measure(cardinal, decimal, fraction), 1.1),
+            RuleSpec(Range(cardinal, (cardinal, decimal, money)), 1.11),
+            RuleSpec(measure, 1.1),
             RuleSpec(fraction, 1.1),
             RuleSpec(decimal, 1.1),
             RuleSpec(ordinal, 1.1),
             RuleSpec(cardinal, 1.1),
-            RuleSpec(Money(cardinal, decimal), 1.1),
+            RuleSpec(money, 1.1),
             RuleSpec(Telephone(cardinal), 1.11),
             RuleSpec(Electronic(cardinal), 1.11),
             RuleSpec(word, 100, verbalize=False),

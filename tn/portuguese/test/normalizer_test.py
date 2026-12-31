@@ -224,3 +224,20 @@ def test_pounds_are_feminine(normalizer, written, spoken):
 ])
 def test_one_degree(normalizer, written, spoken):
     assert normalizer.normalize(written) == spoken
+
+
+@pytest.mark.parametrize("written, spoken", [
+    ("3-5 dias", "três a cinco dias"),
+    ("12-15 anos", "doze a quinze anos"),
+    ("venceu por 3-1", "venceu por três a um"),
+    ("10-20 mil", "dez a vinte mil"),
+    ("10-20 km", "dez a vinte quilômetros"),
+    ("1-2 h", "uma a duas horas"),
+    ("200-300 t", "duzentas a trezentas toneladas"),
+    ("5-10%", "cinco a dez por cento"),
+    ("10-20 R$", "dez a vinte reais"),
+    ("9876-5432", "nove oito sete seis cinco quatro três dois"),
+    ("-5 °C", "menos cinco graus celsius"),
+])
+def test_number_ranges(normalizer, written, spoken):
+    assert normalizer.normalize(written) == spoken
