@@ -144,3 +144,16 @@ def test_whitespace_only_input(normalizer, written):
     mapped = normalizer.normalize_with_mapping(written, nbest=3, include_identity=True)
     assert [result.output_text for result in mapped] == [""]
     assert all(mapping.output_text == "" for mapping in mapped[0].mappings)
+
+
+@pytest.mark.parametrize("written, spoken", [
+    ("3-5 ngày", "ba đến năm ngày"),
+    ("từ 2-3 tuổi", "từ hai đến ba tuổi"),
+    ("5-10 phút", "năm đến mười phút"),
+    ("100-200 nghìn", "một trăm đến hai trăm nghìn"),
+    ("10-20km", "mười đến hai mươi ki lô mét"),
+    ("10-20$", "mười đến hai mươi đô la"),
+    ("-5 độ", "âm năm độ"),
+])
+def test_number_ranges(normalizer, written, spoken):
+    assert normalizer.normalize(written) == spoken

@@ -17,6 +17,7 @@ import pynini
 from pynini.lib.pynutil import delete
 
 from tn.processor import Processor
+from tn.utils import get_abs_path
 
 
 class Range(Processor):
@@ -27,10 +28,21 @@ class Range(Processor):
     dash becomes a ``range { value: "-" }`` token that is spoken as "đến".
     """
 
-    def __init__(self, rules):
+    def __init__(self, rules, cardinal=None, word=None):
         super().__init__("range", token_orders={})
         dash = pynini.cross("-", "đến")
         endpoint = pynini.union(*[rule.tagger for rule in rules]).optimize()
         space = delete(" ").ques
-        self.tagger = (endpoint + space + self.add_tokens(self.tag_field("value", dash)) + space + endpoint).optimize()
+        dash_t = space + self.add_tokens(self.tag_field("value", dash)) + space
+        tagger = endpoint + dash_t + endpoint
+        if cardinal is not None:
+            # 10-20km, 5-10 phút: a bare number before a unit or a counter word is
+            # the start of a range, not a number followed by a negative one.
+            number = cardinal.add_tokens(cardinal.tag_field("integer", cardinal.raw))
+            tagger |= number + dash_t + endpoint
+            if word is not None:
+                counters = pynini.string_file(get_abs_path("vietnamese/data/range/counters.tsv"))
+                counter = word.add_tokens(word.tag_field("value", counters))
+                tagger |= number + dash_t + number + delete(" ") + counter
+        self.tagger = tagger.optimize()
         self.verbalizer = self.delete_tokens(self.verbalize_field("value", dash))

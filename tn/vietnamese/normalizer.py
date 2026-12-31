@@ -57,7 +57,7 @@ class Normalizer(Processor):
         rules = (
             RuleSpec(WhiteList(), 1.01),
             RuleSpec(money, 1.1),
-            RuleSpec(Range((time, date, decimal, money, measure)), 1.1),
+            RuleSpec(Range((time, date, decimal, money, measure), cardinal, word), 1.1),
             RuleSpec(decimal, 1.1),
             RuleSpec(date, 1.1),
             RuleSpec(cardinal, 1.1),
