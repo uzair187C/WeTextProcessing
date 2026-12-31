@@ -236,3 +236,20 @@ def test_whitespace_only_input(normalizer, written):
     mapped = normalizer.normalize_with_mapping(written, nbest=3, include_identity=True)
     assert [result.output_text for result in mapped] == [""]
     assert all(mapping.output_text == "" for mapping in mapped[0].mappings)
+
+
+@pytest.mark.parametrize("written, spoken", [
+    ("100 Вт", "сто ватт"),
+    ("2 Вт", "два ватта"),
+    ("5 мВт", "пять милливатт"),
+    ("3 МВт", "три мегаватта"),
+    ("2 кВт·ч", "два киловатт часа"),
+    ("16 ГБ", "шестнадцать гигабайт"),
+    ("2 ГБ", "два гигабайта"),
+    ("512 МБ", "пятьсот двенадцать мегабайт"),
+    ("64 КБ", "шестьдесят четыре килобайта"),
+    ("1,5 ГБ", "одна целая пять десятых гигабайта"),
+    ("ГБ", "ГБ"),
+])
+def test_watt_and_byte_units(normalizer, written, spoken):
+    assert normalizer.normalize(written) == spoken
