@@ -144,3 +144,16 @@ def test_whitespace_only_input(normalizer, written):
     mapped = normalizer.normalize_with_mapping(written, nbest=3, include_identity=True)
     assert [result.output_text for result in mapped] == [""]
     assert all(mapping.output_text == "" for mapping in mapped[0].mappings)
+
+
+@pytest.mark.parametrize("written, spoken", [
+    ("20 EUR", "hai mươi ơ rô"),
+    ("1.000 EUR", "một nghìn ơ rô"),
+    ("5 eur", "năm ơ rô"),
+    ("1,5 EUR", "một phẩy năm ơ rô"),
+    ("20 EUR/tháng", "hai mươi ơ rô trên tháng"),
+    ("100 GBP", "một trăm bảng anh"),
+    ("tỷ giá EUR/USD", "tỷ giá EUR/USD"),
+])
+def test_euro_and_pound_codes(normalizer, written, spoken):
+    assert normalizer.normalize(written) == spoken
