@@ -193,3 +193,20 @@ def test_punctuation_spacing_raw_fields_and_mapping(normalizer, prefix, suffix):
         for mapping in result.mappings:
             assert written[mapping.input_start:mapping.input_end] == mapping.input_text
             assert result.output_text[mapping.output_start:mapping.output_end] == mapping.output_text
+
+
+@pytest.mark.parametrize("written, spoken", [
+    ("220 V", "tvåhundratjugo volt"),
+    ("1 V", "en volt"),
+    ("1,5 V", "en komma fem volt"),
+    ("10 kV", "tio kilovolt"),
+    ("5 mV", "fem millivolt"),
+    ("100 W", "hundra watt"),
+    ("1 W", "en watt"),
+    ("5 mW", "fem milliwatt"),
+    ("2 kWh", "två kilowattimmar"),
+    ("1 kWh", "en kilowattimme"),
+    ("Gustav V", "Gustav V"),
+])
+def test_unit_symbols(normalizer, written, spoken):
+    assert normalizer.normalize(written) == spoken
