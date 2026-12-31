@@ -79,6 +79,12 @@ class Measure(Processor):
         unit = accep("年") | accep("年度") | accep("赛季")
         prefix = yyyy + (rmspace + unit).ques + to
         annual = prefix.ques + yyyy + unit
+        # 3-5年, 10-20年: shorter numbers around "-" before 年 are a range
+        short = self.DIGIT**(1, 3) @ number
+        annual |= short + to + short + accep("年")
+        # 2-3年级 is a grade and keeps 二
+        grade = self.DIGIT**(1, 2) @ self.cardinal.number
+        annual |= grade + to + grade + accep("年级")
 
         self.measure = measure.optimize()
         self.annual = annual.optimize()
