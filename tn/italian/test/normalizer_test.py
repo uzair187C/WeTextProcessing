@@ -217,3 +217,21 @@ def test_standalone_from_itn():
     itn_import = re.compile(r"^\s*(from|import)\s+itn\.italian\b", re.MULTILINE)
     for path in PACKAGE.rglob("*.py"):
         assert not itn_import.search(path.read_text(encoding="utf-8")), path
+
+
+@pytest.mark.parametrize("written, spoken", [
+    ("220 V", "duecento venti volt"),
+    ("1 V", "un volt"),
+    ("1,5 V", "uno virgola cinque volt"),
+    ("100 W", "cento watt"),
+    ("5 kW", "cinque kilowatt"),
+    ("50 Hz", "cinquanta hertz"),
+    ("2,4 GHz", "due virgola quattro gigahertz"),
+    ("16 GB", "sedici gigabyte"),
+    ("1 MB", "un megabyte"),
+    ("5 GB/s", "cinque gigabyte per secondo"),
+    ("5 A", "cinque ampere"),
+    ("Enrico V", "Enrico V"),
+])
+def test_unit_symbols(normalizer, written, spoken):
+    assert normalizer.normalize(written) == spoken
