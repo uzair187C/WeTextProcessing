@@ -212,3 +212,22 @@ def test_whitespace_only_input(normalizer, written):
     mapped = normalizer.normalize_with_mapping(written, nbest=3, include_identity=True)
     assert [result.output_text for result in mapped] == [""]
     assert all(mapping.output_text == "" for mapping in mapped[0].mappings)
+
+
+@pytest.mark.parametrize("written, spoken", [
+    ("5 h", "öt óra"),
+    ("10 min", "tíz perc"),
+    ("50 km/h", "ötven kilométer per óra"),
+    ("20 °C", "húsz Celsius-fok"),
+    ("-5°C", "mínusz öt Celsius-fok"),
+    ("220 V", "kétszázhúsz volt"),
+    ("1 kW", "egy kilowatt"),
+    ("100 kWh", "száz kilowattóra"),
+    ("2,4 GHz", "kettő egész négy tized gigahertz"),
+    ("16 GB", "tizenhat gigabájt"),
+    ("1 h-ig", "egy óráig"),
+    ("6 gb-ot", "hat gigabájtot"),
+    ("V. Béla", "V. Béla"),
+])
+def test_unit_symbols(normalizer, written, spoken):
+    assert normalizer.normalize(written) == spoken
