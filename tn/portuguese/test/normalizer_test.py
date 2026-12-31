@@ -224,3 +224,17 @@ def test_pounds_are_feminine(normalizer, written, spoken):
 ])
 def test_one_degree(normalizer, written, spoken):
     assert normalizer.normalize(written) == spoken
+
+
+@pytest.mark.parametrize("written, spoken", [
+    ("16 GB", "dezesseis gigabytes"),
+    ("1 GB", "um gigabyte"),
+    ("1,5 GB", "um vírgula cinco gigabytes"),
+    ("16GB", "dezesseis gigabytes"),
+    ("512 MB", "quinhentos e doze megabytes"),
+    ("64 KB", "sessenta e quatro quilobytes"),
+    ("1 TB", "um terabyte"),
+    ("GB", "GB"),
+])
+def test_byte_units(normalizer, written, spoken):
+    assert normalizer.normalize(written) == spoken
